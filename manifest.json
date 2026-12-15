@@ -1,0 +1,17 @@
+{
+  "name": "Print & Photo Studio Pro",
+  "short_name": "PrintStudio",
+  "description": "កម្មវិធីស្កែន កាត់តរូបកាត អាវធំ និងព្រីនអត្តសញ្ញាណប័ណ្ណ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3022/3022251.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
