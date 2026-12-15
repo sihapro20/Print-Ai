@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), workspace=$("#workspace"),content=$("#pageContent");
 const names={scanner:"ស្កែន Magic Pro",photo:"កាត់តរូបកាត & អាវធំ Pro","photo-print":"ផ្ទាំងព្រីន 10 × 15 cm","id-print":"ផ្ទាំងអត្តសញ្ញាណប័ណ្ណ A4",later:"ផ្សេងៗ"};
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
-function openPage(p){workspace.classList.remove("hidden");$("#home").classList.add("hidden");$(".welcome").classList.add("hidden");$("#pageTitle").textContent=names[p];({scanner:scannerPage,photo:photoPage,"photo-print":()=>printPage("photo"),"id-print":()=>printPage("id"),later:()=>content.innerHTML='<div class="panel">មុខងារថ្មីៗនឹងបន្ថែមនៅទីនេះ។</div>'})[p]();workspace.scrollIntoView({behavior:"smooth"})}
+function openPage(p){workspace.classList.remove("hidden");$("#home").classList.add("hidden");$(".welcome").classList.add("hidden");$("#pageTitle").textContent=names[p];({scanner:()=>{content.innerHTML=window.scannerPage();},photo:photoPage,"photo-print":()=>printPage("photo"),"id-print":()=>printPage("id"),later:()=>content.innerHTML='<div class="panel">មុខងារថ្មីៗនឹងបន្ថែមនៅទីនេះ។</div>'})[p]();workspace.scrollIntoView({behavior:"smooth"})}
 $("#backBtn").onclick=()=>{workspace.classList.add("hidden");$("#home").classList.remove("hidden");$(".welcome").classList.remove("hidden")};
 function toast(t){let e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
 function picker(t="ជ្រើសរើសរូបភាព"){return `<label class="btn secondary">${t}<input class="pick" type="file" accept="image/*" hidden></label>`}

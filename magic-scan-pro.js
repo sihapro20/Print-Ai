@@ -32,12 +32,12 @@
         const started = Date.now();
         const check = () => {
           if (window.cv && window.cv.Mat) return resolve(window.cv);
-          if (Date.now() - started > 25000) return reject(new Error('OpenCV មិនទាន់រួចរាល់។ សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកល្បងម្ដងទៀត។'));
+          if (Date.now() - started > 35000) { window.__magicScanCvPromise = null; return reject(new Error('OpenCV មិនទាន់រួចរាល់ក្នុងរយៈពេល 35 វិនាទី។ សូម Refresh ទំព័រ ពិនិត្យអ៊ីនធឺណិត ហើយសាកល្បងម្ដងទៀត។')); }
           setTimeout(check, 150);
         };
         check();
       };
-      script.onerror = () => reject(new Error('មិនអាចទាញយក OpenCV.js បានទេ។'));
+      script.onerror = () => { window.__magicScanCvPromise = null; reject(new Error('មិនអាចទាញយក OpenCV.js បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកល្បងម្ដងទៀត។')); };
       document.head.appendChild(script);
     });
     return window.__magicScanCvPromise;
@@ -90,7 +90,7 @@
             <button type="button" onclick="MagicScanPro.print()" style="padding:11px 16px;border:0;border-radius:10px;background:#334155;color:white;cursor:pointer">🖨 បោះពុម្ព</button>
           </div>
         </div>
-        <p style="font-size:12px;line-height:1.6;color:#64748b;margin:12px 2px">ចំណាំ៖ ការរកគែម និងកែទម្រង់អាចមិនជោគជ័យ ប្រសិនបើគែមក្រដាសមិនច្បាស់ ឬមានវត្ថុបាំង។ ការកែទំព័រកោង/ប៉ោង (Page Dewarping) មិនទាន់មានក្នុងកំណែនេះទេ។</p>
+        <p style="font-size:12px;line-height:1.6;color:#64748b;margin:12px 2px">ចំណាំ៖ ការរកគែមអាចមិនជោគជ័យ ប្រសិនបើគែមក្រដាសមិនច្បាស់ ឬមានវត្ថុបាំង។ “សម្អាតក្រដាស” ជួយកាត់បន្ថយស្រមោល និងបង្កើនភាពច្បាស់ ប៉ុន្តែមិនមែន AI លុបស្នាម ឬកែទំព័រកោង (Dewarping) ទេ។</p>
       </section>
       <style>
         .magic-scan-pro .ms-mode{padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:white;cursor:pointer}
@@ -146,33 +146,56 @@
   }
 
   function detectQuad(cv, src) {
-    const maxSide = 1400;
+    const maxSide = 1600;
     const scale = Math.min(1, maxSide / Math.max(src.width, src.height));
     const work = document.createElement('canvas');
-    work.width = Math.round(src.width * scale); work.height = Math.round(src.height * scale);
+    work.width = Math.max(1, Math.round(src.width * scale));
+    work.height = Math.max(1, Math.round(src.height * scale));
     work.getContext('2d').drawImage(src, 0, 0, work.width, work.height);
-    const mat = cv.imread(work), gray = new cv.Mat(), blur = new cv.Mat(), edges = new cv.Mat(), dilated = new cv.Mat();
-    const contours = new cv.MatVector(), hierarchy = new cv.Mat();
+
+    const mat = cv.imread(work), gray = new cv.Mat(), blur = new cv.Mat();
+    const edges = new cv.Mat(), closed = new cv.Mat();
+    const hierarchy = new cv.Mat();
     let best = null, bestArea = 0;
     try {
       cv.cvtColor(mat, gray, cv.COLOR_RGBA2GRAY);
       cv.GaussianBlur(gray, blur, new cv.Size(5, 5), 0);
-      cv.Canny(blur, edges, 50, 150);
-      const kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5));
-      cv.dilate(edges, dilated, kernel); kernel.delete();
-      cv.findContours(dilated, contours, hierarchy, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
-      for (let i = 0; i < contours.size(); i++) {
-        const contour = contours.get(i), peri = cv.arcLength(contour, true), approx = new cv.Mat();
-        cv.approxPolyDP(contour, approx, 0.02 * peri, true);
-        const area = Math.abs(cv.contourArea(approx));
-        if (approx.rows === 4 && area > bestArea && area > work.width * work.height * 0.08 && cv.isContourConvex(approx)) {
-          const pts = [];
-          for (let j = 0; j < 4; j++) pts.push({x: approx.intPtr(j, 0)[0] / scale, y: approx.intPtr(j, 0)[1] / scale});
-          best = orderCorners(pts); bestArea = area;
+      const kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7));
+      // Several thresholds help with different lighting and paper/background contrast.
+      for (const [low, high] of [[35, 110], [50, 150], [75, 200]]) {
+        cv.Canny(blur, edges, low, high);
+        cv.morphologyEx(edges, closed, cv.MORPH_CLOSE, kernel);
+        // Use a fresh contour vector for each threshold pass.
+        const found = new cv.MatVector();
+        cv.findContours(closed, found, hierarchy, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+        for (let i = 0; i < found.size(); i++) {
+          const contour = found.get(i);
+          const perimeter = cv.arcLength(contour, true);
+          for (const epsilonFactor of [0.015, 0.02, 0.03]) {
+            const approx = new cv.Mat();
+            cv.approxPolyDP(contour, approx, epsilonFactor * perimeter, true);
+            const area = Math.abs(cv.contourArea(approx));
+            if (approx.rows === 4 && area > bestArea && area > work.width * work.height * 0.06 && cv.isContourConvex(approx)) {
+              const pts = [];
+              for (let j = 0; j < 4; j++) {
+                const point = approx.intPtr(j, 0);
+                pts.push({ x: point[0] / scale, y: point[1] / scale });
+              }
+              best = orderCorners(pts);
+              bestArea = area;
+            }
+            approx.delete();
+          }
+          contour.delete();
         }
-        approx.delete(); contour.delete();
+        found.delete();
+        if (best && bestArea > work.width * work.height * 0.18) break;
       }
-    } finally { mat.delete(); gray.delete(); blur.delete(); edges.delete(); dilated.delete(); contours.delete(); hierarchy.delete(); }
+      kernel.delete();
+    } finally {
+      mat.delete(); gray.delete(); blur.delete(); edges.delete(); closed.delete();
+      hierarchy.delete();
+    }
     return best;
   }
 
@@ -194,25 +217,74 @@
 
   function processMode(src, mode, brightness, contrast) {
     const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
-    const ctx = c.getContext('2d', {willReadFrequently:true}); ctx.drawImage(src,0,0);
-    const image = ctx.getImageData(0,0,c.width,c.height), d = image.data;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(src, 0, 0);
+    const image = ctx.getImageData(0, 0, c.width, c.height), d = image.data;
     const factor = Number(contrast), offset = Number(brightness);
-    for (let i=0;i<d.length;i+=4) {
-      let r=d[i],g=d[i+1],b=d[i+2];
-      if (mode === 'gray' || mode === 'bw' || mode === 'clean') {
-        const y = 0.299*r + 0.587*g + 0.114*b; r=g=b=y;
+
+    // Build a low-resolution local illumination map for the Clean mode.
+    // This reduces broad shadows without pretending to reconstruct missing detail.
+    let background = null, bw = 0, bh = 0;
+    if (mode === 'clean') {
+      const scale = Math.min(1, 700 / Math.max(c.width, c.height));
+      bw = Math.max(1, Math.round(c.width * scale));
+      bh = Math.max(1, Math.round(c.height * scale));
+      const small = document.createElement('canvas'); small.width = bw; small.height = bh;
+      const sx = small.getContext('2d', { willReadFrequently: true });
+      sx.drawImage(src, 0, 0, bw, bh);
+      const sd = sx.getImageData(0, 0, bw, bh).data;
+      const lum = new Float32Array(bw * bh);
+      for (let i = 0, j = 0; i < sd.length; i += 4, j++) lum[j] = 0.299 * sd[i] + 0.587 * sd[i + 1] + 0.114 * sd[i + 2];
+      // Box blur, using a compact separable running average.
+      const radius = Math.max(4, Math.round(Math.min(bw, bh) * 0.018));
+      const tmp = new Float32Array(bw * bh), out = new Float32Array(bw * bh);
+      for (let y = 0; y < bh; y++) {
+        let sum = 0;
+        for (let x = -radius; x <= radius; x++) sum += lum[y * bw + Math.max(0, Math.min(bw - 1, x))];
+        for (let x = 0; x < bw; x++) {
+          tmp[y * bw + x] = sum / (radius * 2 + 1);
+          const removeX = Math.max(0, x - radius), addX = Math.min(bw - 1, x + radius + 1);
+          sum += lum[y * bw + addX] - lum[y * bw + removeX];
+        }
       }
-      if (mode === 'clean') {
-        // Simple global paper brightening and contrast; not AI stain removal.
-        r = g = b = Math.min(255, Math.max(0, (r - 128) * 1.32 + 224));
+      for (let x = 0; x < bw; x++) {
+        let sum = 0;
+        for (let y = -radius; y <= radius; y++) sum += tmp[Math.max(0, Math.min(bh - 1, y)) * bw + x];
+        for (let y = 0; y < bh; y++) {
+          out[y * bw + x] = sum / (radius * 2 + 1);
+          const removeY = Math.max(0, y - radius), addY = Math.min(bh - 1, y + radius + 1);
+          sum += tmp[addY * bw + x] - tmp[removeY * bw + x];
+        }
       }
-      if (mode === 'bw') { const y = (r+g+b)/3; r=g=b = y > 165 ? 255 : 0; }
-      r = (r-128)*factor + 128 + offset;
-      g = (g-128)*factor + 128 + offset;
-      b = (b-128)*factor + 128 + offset;
-      d[i]=Math.max(0,Math.min(255,r)); d[i+1]=Math.max(0,Math.min(255,g)); d[i+2]=Math.max(0,Math.min(255,b));
+      background = out;
     }
-    ctx.putImageData(image,0,0); return c;
+
+    for (let y = 0; y < c.height; y++) {
+      for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4;
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        let gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (mode === 'gray' || mode === 'bw' || mode === 'clean') r = g = b = gray;
+        if (mode === 'clean') {
+          const bx = Math.min(bw - 1, Math.floor(x * bw / c.width));
+          const by = Math.min(bh - 1, Math.floor(y * bh / c.height));
+          const localBg = Math.max(35, background[by * bw + bx]);
+          gray = Math.max(0, Math.min(255, (gray / localBg) * 238));
+          // Lift paper whites while keeping dark text visible.
+          gray = Math.max(0, Math.min(255, (gray - 128) * 1.22 + 142));
+          r = g = b = gray;
+        }
+        if (mode === 'bw') { const v = gray > 165 ? 255 : 0; r = g = b = v; }
+        r = (r - 128) * factor + 128 + offset;
+        g = (g - 128) * factor + 128 + offset;
+        b = (b - 128) * factor + 128 + offset;
+        d[i] = Math.max(0, Math.min(255, r));
+        d[i + 1] = Math.max(0, Math.min(255, g));
+        d[i + 2] = Math.max(0, Math.min(255, b));
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return c;
   }
 
   function redraw() {
