@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Print & Photo Studio Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+      background-color: #f1f5f9;
+    }
+    .tab-active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.3);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Header & Install Button -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-white text-blue-900 p-2 rounded-xl font-bold text-xl">🖨️</div>
+        <div>
+          <h1 class="font-bold text-lg md:text-xl leading-tight">ប្រព័ន្ធជំនួយការព្រីន & រូបថត</h1>
+          <p class="text-xs text-blue-200">Print & Photo Studio Pro</p>
+        </div>
+      </div>
+      <button id="installBtn" class="hidden bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold px-4 py-2 rounded-xl text-sm shadow transition flex items-center gap-2">
+        <span>📲</span> ដំឡើងកម្មវិធី (Install)
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-6xl mx-auto px-4 mt-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+      <button onclick="switchTab('scan')" id="btn-scan" class="tab-btn tab-active py-2.5 px-3 rounded-xl text-sm font-semibold transition text-center">
+        ១. ស្កែន Magic Pro
+      </button>
+      <button onclick="switchTab('idphoto')" id="btn-idphoto" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+        ២. កាត់តរូបកាត & អាវធំ
+      </button>
+      <button onclick="switchTab('sheet10x15')" id="btn-sheet10x15" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+        ៣. ផ្ទាំង 10cm × 15cm
+      </button>
+      <button onclick="switchTab('idcardA4')" id="btn-idcardA4" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition text-center">
+        ៤. អត្តសញ្ញាណប័ណ្ណ A4
+      </button>
+      <button onclick="switchTab('others')" id="btn-others" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition text-center col-span-2 sm:col-span-1">
+        ៥. ផ្សេងៗ
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 mt-6">
+
+    <!-- 1. MAGIC SCAN PRO -->
+    <section id="tab-scan" class="tab-section bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-blue-900">១. ស្កែនឯកសារ Magic Pro (ដូច CamScanner)</h2>
+          <p class="text-sm text-slate-500">បញ្ចូលរូបថតឯកសារ ដើម្បីកាត់ផ្ទៃខ្មៅឱ្យសស្អាត ច្បាស់ដូចស្កែនចេញពីម៉ាស៊ីន</p>
+        </div>
+        <label class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm cursor-pointer shadow">
+          📂 ជ្រើសរើសរូបឯកសារ
+          <input type="file" accept="image/*" id="scanInput" class="hidden" onchange="loadScanImage(event)" />
+        </label>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="space-y-4 bg-slate-50 p-4 rounded-xl border">
+          <h3 class="font-bold text-slate-700">ឧបករណ៍កែសម្រួល (Magic Filters)</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="applyScanFilter('original')" class="py-2 px-3 bg-white border rounded-lg text-sm font-semibold hover:bg-blue-50">ដើម (Original)</button>
+            <button onclick="applyScanFilter('magic')" class="py-2 px-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700">✨ Magic Color</button>
+            <button onclick="applyScanFilter('bw')" class="py-2 px-3 bg-white border rounded-lg text-sm font-semibold hover:bg-blue-50">ស-ខ្មៅ (B&W)</button>
+            <button onclick="applyScanFilter('gray')" class="py-2 px-3 bg-white border rounded-lg text-sm font-semibold hover:bg-blue-50">ប្រផេះ (Gray)</button>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-600">ពន្លឺ (Brightness): <span id="brightVal">110%</span></label>
+            <input type="range" id="scanBright" min="60" max="180" value="110" class="w-full" oninput="updateScanSliders()" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">កម្រិតច្បាស់ (Contrast): <span id="contrastVal">135%</span></label>
+            <input type="range" id="scanContrast" min="80" max="220" value="135" class="w-full" oninput="updateScanSliders()" />
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="rotateScan()" class="flex-1 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-sm font-semibold">🔄 បង្វិល 90°</button>
+            <button onclick="downloadCanvas('scanCanvas', 'Magic-Scan-Pro.png')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold">⬇️ ទាញយករូប</button>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex items-center justify-center bg-slate-200/70 rounded-xl p-4 min-h-[360px] overflow-auto">
+          <canvas id="scanCanvas" class="max-w-full max-h-[500px] shadow-md bg-white"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ID PHOTO & SUIT PRO -->
+    <section id="tab-idphoto" class="tab-section hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-blue-900">២. កាត់តរូបកាត & ដាក់អាវធំ Pro</h2>
+          <p class="text-sm text-slate-500">ប្តូរពណ៌ផ្ទៃខាងក្រោយ (ខៀវ/ស/ក្រហម) និងបំពាក់អាវធំលើរូបថត</p>
+        </div>
+        <label class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm cursor-pointer shadow">
+          📸 បញ្ចូលរូបថតបុគ្គល
+          <input type="file" accept="image/*" id="idPhotoInput" class="hidden" onchange="loadIdPhoto(event)" />
+        </label>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="space-y-4 bg-slate-50 p-4 rounded-xl border">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">១. ជ្រើសរើសពណ៌ផ្ទៃខាងក្រោយ</label>
+            <div class="flex gap-3">
+              <button onclick="setPhotoBg('#1d4ed8')" class="w-10 h-10 rounded-full bg-blue-700 border-2 border-white shadow ring-2 ring-blue-300" title="ផ្ទៃខៀវ"></button>
+              <button onclick="setPhotoBg('#ffffff')" class="w-10 h-10 rounded-full bg-white border-2 border-slate-300 shadow" title="ផ្ទៃស"></button>
+              <button onclick="setPhotoBg('#dc2626')" class="w-10 h-10 rounded-full bg-red-600 border-2 border-white shadow" title="ផ្ទៃក្រហម"></button>
+              <input type="color" id="customBgColor" value="#1d4ed8" onchange="setPhotoBg(this.value)" class="w-10 h-10 rounded cursor-pointer" />
+            </div>
+            <label class="flex items-center gap-2 mt-2 text-xs text-slate-600">
+              <input type="checkbox" id="autoRemoveBg" checked onchange="renderIdPhoto()" />
+              កាត់ផ្ទៃខាងក្រោយស្វ័យប្រវត្តិ (ប្រើរូបផ្ទៃរាបស្មើដើម្បីលទ្ធផលល្អបំផុត)
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">២. ជ្រើសរើសម៉ូតអាវធំ (Suit Overlay)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setSuit('none')" class="py-2 px-2 bg-white border rounded-lg text-xs font-semibold">គ្មានអាវធំ</button>
+              <button onclick="setSuit('man')" class="py-2 px-2 bg-slate-800 text-white rounded-lg text-xs font-semibold">👔 អាវធំបុរស</button>
+              <button onclick="setSuit('woman')" class="py-2 px-2 bg-indigo-800 text-white rounded-lg text-xs font-semibold">🧥 អាវធំនារី</button>
+            </div>
+          </div>
+
+          <div class="space-y-2 border-t pt-3">
+            <p class="text-xs font-bold text-slate-700">៣. សម្រួលទីតាំង & ទំហំអាវធំ</p>
+            <div>
+              <label class="text-xs text-slate-600">ទំហំអាវធំ (Scale)</label>
+              <input type="range" id="suitScale" min="40" max="150" value="95" class="w-full" oninput="renderIdPhoto()" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-600">ទីតាំងលើ-ក្រោម (Y)</label>
+              <input type="range" id="suitY" min="100" max="420" value="255" class="w-full" oninput="renderIdPhoto()" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-600">ទីតាំងឆ្វេង-ស្តាំ (X)</label>
+              <input type="range" id="suitX" min="-100" max="100" value="0" class="w-full" oninput="renderIdPhoto()" />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 pt-2">
+            <button onclick="downloadCanvas('idPhotoCanvas', 'ID-Photo-Pro.png')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">
+              ⬇️ ទាញយករូបកាត (PNG)
+            </button>
+            <button onclick="sendTo10x15()" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-sm font-bold">
+              ➡️ បញ្ជូនទៅផ្ទាំងព្រីន 10×15cm
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col items-center justify-center bg-slate-200/70 rounded-xl p-4">
+          <canvas id="idPhotoCanvas" width="300" height="400" class="shadow-lg bg-blue-700 border-4 border-white"></canvas>
+          <p class="text-xs text-slate-500 mt-2">ខ្នាតស្តង់ដារ 3×4 cm (300 × 400 px)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 10cm x 15cm PHOTO PRINT SHEET -->
+    <section id="tab-sheet10x15" class="tab-section hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-blue-900">៣. ផ្ទាំងព្រីនរូបកាត់ 10cm × 15cm (4R)</h2>
+          <p class="text-sm text-slate-500">តម្រៀបរូប 4×6 cm (បាន 4 សន្លឹក) ឬ 3×4 cm (បាន 8 សន្លឹក) ដោយស្វ័យប្រវត្តិ</p>
+        </div>
+        <div class="flex gap-2">
+          <label class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm cursor-pointer shadow">
+            🖼️ ជ្រើសរើសរូបកាត
+            <input type="file" accept="image/*" id="sheetInput" class="hidden" onchange="loadSheetImage(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="space-y-4 bg-slate-50 p-4 rounded-xl border">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">ជ្រើសរើសខ្នាតរូបកាត</label>
+            <select id="photoGridType" onchange="render10x15Sheet()" class="w-full p-2.5 border rounded-xl bg-white font-semibold text-sm">
+              <option value="4x6">ខ្នាត 4×6 cm (បាន 4 សន្លឹក / 1 ផ្ទាំង)</option>
+              <option value="3x4">ខ្នាត 3×4 cm (បាន 8 សន្លឹក / 1 ផ្ទាំង)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">គម្លាតកាត់ (Gap) និងស៊ុម</label>
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" id="cutBorder" checked onchange="render10x15Sheet()" />
+              បង្ហាញបន្ទាត់ស៊ុមសម្រាប់ងាយស្រួលកាត់
+            </label>
+          </div>
+          <div class="pt-4 space-y-2">
+            <button onclick="printCanvasArea('sheet10x15Canvas', '10cm', '15cm')" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white rounded-xl font-bold text-sm">
+              🖨️ បញ្ជាព្រីន (10cm × 15cm)
+            </button>
+            <button onclick="downloadCanvas('sheet10x15Canvas', 'Photo-Sheet-10x15cm.png')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm">
+              ⬇️ រក្សាទុកជា File រូបភាព
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col items-center justify-center bg-slate-200/70 rounded-xl p-4 overflow-auto">
+          <canvas id="sheet10x15Canvas" width="1200" height="1800" class="max-w-full max-h-[480px] bg-white shadow-lg border"></canvas>
+          <p class="text-xs text-slate-500 mt-2">ទំហំពិត៖ 10cm × 15cm (300 DPI - 1200×1800 px)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. A4 ID CARD FRONT & BACK -->
+    <section id="tab-idcardA4" class="tab-section hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="border-b pb-4 mb-5">
+        <h2 class="text-xl font-bold text-blue-900">៤. ផ្ទាំងព្រីនអត្តសញ្ញាណប័ណ្ណ A4 (មុខ - ក្រោយ)</h2>
+        <p class="text-sm text-slate-500">ដាក់រូបផ្នែកខាងមុខ និងខាងក្រោយ ចូលក្នុងក្រដាស A4 តាមខ្នាតកាតពិតប្រាកដ (8.56cm × 5.4cm)</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="space-y-4 bg-slate-50 p-4 rounded-xl border">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">១. រូបផ្នែកខាងមុខ (Front)</label>
+            <input type="file" accept="image/*" onchange="loadIdCardSide(event, 'front')" class="w-full text-xs bg-white p-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">២. រូបផ្នែកខាងក្រោយ (Back)</label>
+            <input type="file" accept="image/*" onchange="loadIdCardSide(event, 'back')" class="w-full text-xs bg-white p-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">ទម្រង់ការតម្រៀបលើ A4</label>
+            <select id="idLayout" onchange="renderA4IdCard()" class="w-full p-2 border rounded-lg bg-white text-sm">
+              <option value="vertical">លើ-ក្រោម (កណ្តាលក្រដាស A4)</option>
+              <option value="horizontal">ឆ្វេង-ស្តាំ (ទន្ទឹមគ្នា)</option>
+              <option value="double">ព្រីន ២ ឈុតក្នុង ១ សន្លឹក A4</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" id="idGrayscale" onchange="renderA4IdCard()" />
+            ប្តូរជាពណ៌ ស-ខ្មៅ (សម្រាប់ថតចម្លង)
+          </label>
+          <div class="pt-3 space-y-2">
+            <button onclick="printCanvasArea('a4IdCanvas', '210mm', '297mm')" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white rounded-xl font-bold text-sm">
+              🖨️ បញ្ជាព្រីន A4
+            </button>
+            <button onclick="downloadCanvas('a4IdCanvas', 'ID-Card-A4.png')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm">
+              ⬇️ ទាញយកផ្ទាំង A4
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col items-center justify-center bg-slate-200/70 rounded-xl p-4 overflow-auto">
+          <canvas id="a4IdCanvas" width="1240" height="1754" class="max-w-full max-h-[500px] bg-white shadow-lg border"></canvas>
+          <p class="text-xs text-slate-500 mt-2">ខ្នាតក្រដាស A4 ស្តង់ដារ (210mm × 297mm)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. OTHERS (EXTENSIBLE MODULE) -->
+    <section id="tab-others" class="tab-section hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="border-b pb-4 mb-5">
+        <h2 class="text-xl font-bold text-blue-900">៥. មុខងារផ្សេងៗ (ត្រៀមបន្ថែមពេលក្រោយ)</h2>
+        <p class="text-sm text-slate-500">អ្នកអាចបន្ថែមឧបករណ៍ថ្មីៗនៅទីនេះនាពេលអនាគត ឬកត់ត្រាទុកតម្លៃសេវាកម្មប្រចាំថ្ងៃ</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <div class="p-5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col justify-between">
+          <div>
+            <span class="text-2xl">📄</span>
+            <h3 class="font-bold text-slate-800 mt-2">បង្រួមឯកសារ PDF / បំបែកទំព័រ</h3>
+            <p class="text-xs text-slate-500 mt-1">ត្រៀមដាក់បញ្ចូលក្នុងកំណែអាប់ដេតបន្ទាប់</p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Coming Soon...</span>
+        </div>
+
+        <div class="p-5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col justify-between">
+          <div>
+            <span class="text-2xl">🪪</span>
+            <h3 class="font-bold text-slate-800 mt-2">ធ្វើកាតសិស្ស / កាតបុគ្គលិក</h3>
+            <p class="text-xs text-slate-500 mt-1">បញ្ចូលឈ្មោះ និងរូបថត ព្រីនចេញជាកាត PVC ឬ A4</p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Coming Soon...</span>
+        </div>
+
+        <div class="p-5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col justify-between">
+          <div>
+            <span class="text-2xl">🧮</span>
+            <h3 class="font-bold text-slate-800 mt-2">គណនាតម្លៃព្រីន & ថតចម្លង</h3>
+            <p class="text-xs text-slate-500 mt-1">គិតលុយរហ័សសម្រាប់អតិថិជនព្រីនច្រើនទំព័រ</p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Coming Soon...</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Print Container -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // ================= PWA INSTALL LOGIC =================
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.classList.add('hidden');
+      }
+      deferredPrompt = null;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+      });
+    }
+
+    // ================= TAB NAVIGATION =================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-600');
+      });
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabName);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-600');
+    }
+
+    // ================= 1. MAGIC SCAN PRO =================
+    let scanImg = null;
+    let scanAngle = 0;
+    let scanMode = 'magic';
+
+    function loadScanImage(e) {
+      const file = e.targe
