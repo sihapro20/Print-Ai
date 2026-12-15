@@ -1,17 +1,111 @@
 <!doctype html>
-<html lang="km"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b46"><meta name="description" content="Print Workspace Pro">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Print Workspace Pro</title><link rel="stylesheet" href="style.css">
-</head><body>
-<header class="topbar"><div class="brand"><div class="mark">P</div><div><b>Print Workspace</b><small>PRO • សម្រាប់ការងារព្រីន</small></div></div><button id="installBtn" class="btn hidden">＋ Install App</button></header>
-<main><section class="welcome"><div><small>PRINTING TOOLS</small><h1>សូមស្វាគមន៍ 👋</h1><p>ជ្រើសរើសឧបករណ៍ដែលអ្នកចង់ប្រើ</p></div><div class="shine">✦</div></section>
-<section class="grid" id="home">
-<button class="tile" data-page="scanner"><i>▤</i><b>ស្កែន Magic Pro</b><small>ស្កែនឯកសារ • កែពន្លឺ • JPG</small></button>
-<button class="tile" data-page="photo"><i>✂</i><b>កាត់តរូបកាត & អាវធំ Pro</b><small>Crop • ផ្ទៃក្រោយ • កែរូប</small></button>
-<button class="tile" data-page="photo-print"><i>▧</i><b>ផ្ទាំងព្រីន 10 × 15 cm</b><small>រៀបរូបកាត់សម្រាប់ព្រីន</small></button>
-<button class="tile" data-page="id-print"><i>▣</i><b>ផ្ទាំងអត្តសញ្ញាណប័ណ្ណ A4</b><small>មុខ និងក្រោយ</small></button>
-<button class="tile add" data-page="later"><i>＋</i><b>ផ្សេងៗ</b><small>បន្ថែមមុខងារពេលក្រោយ</small></button>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="Print Workspace Pro">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+
+<title>Print Workspace Pro</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">P</div>
+    <div>
+      <b>Print Workspace</b>
+      <small>PRO • សម្រាប់ការងារព្រីន</small>
+    </div>
+  </div>
+
+  <button id="installBtn" class="btn hidden">
+    ＋ Install App
+  </button>
+</header>
+
+<main>
+
+<section class="welcome">
+  <div>
+    <small>PRINTING TOOLS</small>
+    <h1>សូមស្វាគមន៍ 👋</h1>
+    <p>ជ្រើសរើសឧបករណ៍ដែលអ្នកចង់ប្រើ</p>
+  </div>
+  <div class="shine">✦</div>
 </section>
-<section id="workspace" class="workspace hidden"><div class="head"><button id="backBtn" class="secondary">← ត្រឡប់</button><div><small>WORKSPACE</small><h2 id="pageTitle"></h2></div></div><div id="pageContent"></div></section>
-<footer>Print Workspace Pro • រចនាឡើងសម្រាប់ការងារព្រីន</footer></main><div id="toast" class="toast"></div><script src="app.js"></script></body></html>
+
+<section class="grid" id="home">
+
+  <button class="tile" data-page="scanner">
+    <i>▤</i>
+    <b>ស្កែន Magic Pro</b>
+    <small>ស្កែនឯកសារ • កែពន្លឺ • JPG</small>
+  </button>
+
+  <button class="tile" data-page="photo">
+    <i>✂</i>
+    <b>កាត់តរូបកាត & អាវធំ Pro</b>
+    <small>Crop • ផ្ទៃក្រោយ • កែរូប</small>
+  </button>
+
+  <button class="tile" data-page="photo-print">
+    <i>▧</i>
+    <b>ផ្ទាំងព្រីន 10 × 15 cm</b>
+    <small>រៀបរូបកាត់សម្រាប់ព្រីន</small>
+  </button>
+
+  <button class="tile" data-page="id-print">
+    <i>▣</i>
+    <b>ផ្ទាំងអត្តសញ្ញាណប័ណ្ណ A4</b>
+    <small>មុខ និងក្រោយ</small>
+  </button>
+
+  <button class="tile add" data-page="later">
+    <i>＋</i>
+    <b>ផ្សេងៗ</b>
+    <small>បន្ថែមមុខងារពេលក្រោយ</small>
+  </button>
+
+</section>
+
+<section id="workspace" class="workspace hidden">
+
+  <div class="head">
+    <button id="backBtn" class="secondary">
+      ← ត្រឡប់
+    </button>
+
+    <div>
+      <small>WORKSPACE</small>
+      <h2 id="pageTitle"></h2>
+    </div>
+  </div>
+
+  <div id="pageContent"></div>
+
+</section>
+
+<footer>
+  Print Workspace Pro • រចនាឡើងសម្រាប់ការងារព្រីន
+</footer>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<!-- Original Application -->
+<script src="app.js"></script>
+
+<!-- Magic Scan Pro Upgrade -->
+<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+<script src="magic-scan-pro.js"></script>
+
+</body>
+</html>
